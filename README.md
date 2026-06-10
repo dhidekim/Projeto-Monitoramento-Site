@@ -24,15 +24,15 @@ Projeto em Python para monitorar uma lista de paginas web e exibir os resultados
 3. Instale as dependências:
 
 ```powershell
-pip install -r requirements.txt
-playwright install chromium
+py -m pip install -r requirements.txt
+py -m playwright install chromium
 ```
 
 4. Ajuste o arquivo `sites.json` com as URLs e o texto esperado.
 5. Inicie o dashboard:
 
 ```powershell
-streamlit run app.py
+py -m streamlit run app.py
 ```
 
 ## Formato do arquivo de configuração
