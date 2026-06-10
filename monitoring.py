@@ -14,6 +14,14 @@ from playwright.sync_api import sync_playwright
 
 
 DEFAULT_TIMEOUT_SECONDS = 20
+BLOCK_INDICATORS = (
+    "captcha",
+    "you are a bot",
+    "request unblock",
+    "malicious behavior",
+    "incapsula",
+    "cloudflare",
+)
 
 
 @dataclass(slots=True)
@@ -53,6 +61,8 @@ def check_page(page: PageConfig, screenshot_dir: Path) -> MonitorResult:
     screenshot_path: str | None = None
     issues: list[str] = []
 
+    blocked_by_protection = False
+
     try:
         response = requests.get(
             page.url,
@@ -75,12 +85,27 @@ def check_page(page: PageConfig, screenshot_dir: Path) -> MonitorResult:
             issues.append("HTML nao parece valido ou nao foi entregue como text/html")
 
         page_text = soup.get_text(" ", strip=True)
+        blocked_by_protection = is_bot_block_page(page_text)
         text_found = page.expected_text.lower() in page_text.lower()
-        if not text_found:
-            issues.append(f'Texto esperado nao encontrado: "{page.expected_text}"')
 
     except requests.RequestException as exc:
         issues.append(f"Falha na requisicao: {exc}")
+
+    # Fallback para sites com conteudo renderizado via JavaScript.
+    if not text_found:
+        rendered_text, rendered_error = fetch_rendered_text(
+            url=page.url,
+            timeout_seconds=page.timeout_seconds,
+        )
+        if rendered_error is None and rendered_text is not None:
+            blocked_by_protection = blocked_by_protection or is_bot_block_page(rendered_text)
+            text_found = page.expected_text.lower() in rendered_text.lower()
+
+    if blocked_by_protection:
+        issues.append("Acesso bloqueado por protecao anti-bot/CAPTCHA")
+
+    if not text_found and not blocked_by_protection:
+        issues.append(f'Texto esperado nao encontrado: "{page.expected_text}"')
 
     screenshot_error = capture_screenshot(
         url=page.url,
@@ -117,12 +142,32 @@ def capture_screenshot(url: str, output_path: Path, timeout_seconds: int) -> str
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
             page = browser.new_page(viewport={"width": 1440, "height": 1024})
-            page.goto(url, wait_until="networkidle", timeout=timeout_seconds * 1000)
+            page.goto(url, wait_until="domcontentloaded", timeout=timeout_seconds * 1000)
+            page.wait_for_timeout(2500)
             page.screenshot(path=str(output_path), full_page=True)
             browser.close()
         return None
     except (PlaywrightTimeoutError, PlaywrightError) as exc:
         return str(exc)
+
+
+def fetch_rendered_text(url: str, timeout_seconds: int) -> tuple[str | None, str | None]:
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            page = browser.new_page(viewport={"width": 1366, "height": 768})
+            page.goto(url, wait_until="domcontentloaded", timeout=timeout_seconds * 1000)
+            page.wait_for_timeout(2000)
+            rendered_text = page.inner_text("body")
+            browser.close()
+            return rendered_text, None
+    except (PlaywrightTimeoutError, PlaywrightError) as exc:
+        return None, str(exc)
+
+
+def is_bot_block_page(text: str) -> bool:
+    lowered = text.lower()
+    return any(indicator in lowered for indicator in BLOCK_INDICATORS)
 
 
 def load_page_configs(raw_items: list[dict[str, Any]]) -> list[PageConfig]:
