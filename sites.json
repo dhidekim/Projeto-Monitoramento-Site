@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Portal Principal",
+    "url": "https://example.com",
+    "expected_text": "Example Domain",
+    "timeout_seconds": 20
+  },
+  {
+    "name": "Sistema Interno",
+    "url": "https://example.org",
+    "expected_text": "More information",
+    "timeout_seconds": 20
+  }
+]
