@@ -23,7 +23,7 @@ BASE_DIR = Path(__file__).parent
 CONFIG_PATH = Path(os.getenv("SITE_MONITOR_CONFIG", BASE_DIR / "sites.json"))
 SCREENSHOT_DIR = BASE_DIR / "screenshots"
 CACHE_PATH = BASE_DIR / ".last_check_cache.json"
-DEFAULT_REFRESH_SECONDS = 60
+DEFAULT_REFRESH_SECONDS = 300  # 5 minutos
 
 
 def inject_refresh(interval_seconds: int) -> None:

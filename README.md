@@ -1,6 +1,6 @@
 # Monitoramento de Sites
 
-Dashboard em Python para monitorar sites com verificação de disponibilidade e qualidade da pagina.
+Dashboard em Python para monitorar sites com verificação de disponibilidade e qualidade da página.
 
 ## Recursos
 
@@ -8,12 +8,12 @@ Dashboard em Python para monitorar sites com verificação de disponibilidade e 
 - Mede tempo de resposta.
 - Valida estrutura HTML.
 - Procura texto esperado (comparação flexível de caixa/acentos/espaços).
-- Captura screenshot da pagina.
+- Captura screenshot da página.
 - Exibe resultados em dashboard Streamlit com:
   - cards por site
   - quadro de resumo (com opção de ocultar)
   - atualização automática
-  - exibição da ultima checagem mesmo durante nova atualização
+  - exibição da última checagem mesmo durante nova atualização
 
 ## Requisitos
 
@@ -47,7 +47,7 @@ Campos:
 
 - `name`: nome amigável no dashboard.
 - `url`: URL completa (com `http://` ou `https://`).
-- `expected_text`: texto esperado na pagina.
+- `expected_text`: texto esperado na página.
 - `timeout_seconds`: timeout por site em segundos.
 
 ## Como rodar no Windows
@@ -84,7 +84,7 @@ Abra no navegador:
 
 - `http://localhost:8501`
 
-## Uso rapido
+## Uso rápido
 
 1. Ajuste o `sites.json` com os sites que deseja monitorar.
 2. Inicie o dashboard.
@@ -93,7 +93,7 @@ Abra no navegador:
 
 ## Variável de ambiente opcional
 
-Voce pode usar outro arquivo de configuração sem alterar o `sites.json`:
+Você pode usar outro arquivo de configuração sem alterar o `sites.json`:
 
 - `SITE_MONITOR_CONFIG`: caminho para um JSON no mesmo formato.
 
@@ -113,8 +113,8 @@ python -m streamlit run app.py
 
 ## Saídas geradas
 
-- Screenshots sao salvos em `screenshots/`.
-- O ultimo estado de checagem e salvo localmente para evitar tela vazia durante refresh.
+- Screenshots são salvos em `screenshots/`.
+- O último estado de checagem e salvo localmente para evitar tela vazia durante refresh.
 
 ## Solução de problemas
 
@@ -122,10 +122,12 @@ python -m streamlit run app.py
   - Rode novamente `python -m playwright install chromium`.
 - Porta 8501 em uso:
   - Troque a porta, por exemplo `--server.port 8502`.
-- Python nao encontrado:
+- Python não encontrado:
   - No Windows, tente `py -3.12`.
   - No macOS, confirme com `python3.12 --version`.
 
 ## Dica para contribuição
 
-Arquivos locais e gerados em runtime (como `.venv`, `screenshots` e cache local) estão no `.gitignore` e nao precisam ser enviados ao repositório.
+Arquivos locais e gerados em runtime (como `.venv`, `screenshots` e cache local) estão no `.gitignore` e não precisam ser enviados ao repositório.
+
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8502
